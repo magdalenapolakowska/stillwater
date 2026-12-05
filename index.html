@@ -724,7 +724,7 @@ var W=window;W.Stillwater=Object.assign(W.Stillwater||{},{Button,IconButton,Text
     const React = window.React, ReactDOM = window.ReactDOM;
     const { useState, useRef, useEffect, useMemo } = React;
     const { Button, IconButton, TextField, Select, Checkbox, RadioGroup, Switch, Badge, Alert, Tooltip, Tabs, Dialog, Card, StatCard, Table, Progress, Icon, VisuallyHidden } = window.Stillwater;
-    /* ---------- sample data (Kestrel Cloud is fictional) ---------- */
+    /* ---------- sample data (Quillbay is fictional) ---------- */
     const MONTHS = ["Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026", "Jul 2026", "Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026"];
     const MRR = [31.2, 32.0, 33.5, 34.1, 35.8, 36.4, 37.9, 39.2, 40.1, 41.8, 43.0, 48.2];
     const LAST = [24.0, 24.6, 25.3, 26.0, 26.4, 27.1, 27.9, 28.3, 29.0, 29.8, 30.5, 31.4];
@@ -924,7 +924,7 @@ var W=window;W.Stillwater=Object.assign(W.Stillwater||{},{Button,IconButton,Text
             React.createElement("nav", { className: "side", "aria-label": "Main" },
                 React.createElement("p", { className: "brand" },
                     React.createElement("span", { className: "mark", "aria-hidden": "true" }),
-                    "Kestrel Cloud"),
+                    "Quillbay"),
                 React.createElement("ul", null,
                     React.createElement("li", null,
                         React.createElement("a", { href: "#overview", "aria-current": "page" },
@@ -1019,7 +1019,7 @@ var W=window;W.Stillwater=Object.assign(W.Stillwater||{},{Button,IconButton,Text
                     React.createElement("div", { className: "own__actions" },
                         React.createElement(Button, { onClick: usePasted, disabled: !paste.trim() }, "Use these numbers"),
                         React.createElement(Button, { variant: "quiet", onClick: () => { setData(SAMPLE); setPaste(""); setPasteErr(null); setRange("12"); } }, "Back to sample data"))),
-                React.createElement("p", { className: "foot" }, "Kestrel Cloud is a made-up company; every figure here is sample data. Built with Stillwater.")),
+                React.createElement("p", { className: "foot" }, "Quillbay is a made-up company; every figure here is sample data. Built with Stillwater.")),
             React.createElement(AlertDialog, { open: dialog, onClose: () => setDialog(false), onCreate: (n) => setCreated(n) })));
     }
     ReactDOM.createRoot(document.getElementById("app")).render(React.createElement(App, null));
