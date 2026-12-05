@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillwater dashboard demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+/* VOICE: calm, newspaper-desk dashboard; the finding is the title.
+   IDEA: a real product screen built only from Stillwater components.
+   PICTURE: the revenue line chart, this year vs last, large in the first screen.
+   COLOUR and TYPE: Stillwater tokens only (OKLCH, light + dark); IBM Plex Sans.
+   LAYOUT: sidebar + main; KPI row, chart 2/3 + channels 1/3, breakdown + usage. */
+/* Stillwater tokens — generated from tokens.json. Dark theme: data-theme="dark" on <html>, or the system setting. */
+:root{--surface:oklch(0.985 0.003 230);--surface-raised:oklch(1 0 0);--surface-sunken:oklch(0.962 0.004 230);--surface-overlay:oklch(1 0 0);--surface-hover:oklch(0.2 0.02 240 / 0.05);--line:oklch(0.2 0.02 240 / 0.12);--line-strong:oklch(0.2 0.02 240 / 0.52);--ink:oklch(0.24 0.015 240);--ink-muted:oklch(0.47 0.015 240);--ink-disabled:oklch(0.66 0.01 240);--accent:oklch(0.5 0.092 225);--accent-hover:oklch(0.44 0.082 225);--on-accent:oklch(0.99 0.003 225);--accent-text:oklch(0.48 0.088 225);--accent-soft:oklch(0.5 0.092 225 / 0.1);--focus-ring:oklch(0.5 0.14 250);--success:oklch(0.52 0.09 170);--success-text:oklch(0.45 0.08 170);--success-soft:oklch(0.52 0.09 170 / 0.12);--warning:oklch(0.75 0.14 75);--on-warning:oklch(0.25 0.04 70);--warning-text:oklch(0.48 0.1 65);--warning-soft:oklch(0.75 0.14 75 / 0.16);--danger:oklch(0.53 0.17 32);--danger-hover:oklch(0.47 0.16 32);--on-danger:oklch(0.99 0.003 30);--danger-text:oklch(0.5 0.16 32);--danger-soft:oklch(0.53 0.17 32 / 0.1);--scrim:oklch(0.2 0.02 240 / 0.45);--chart-1:oklch(0.5 0.092 225);--chart-2:oklch(0.62 0.14 55);--chart-3:oklch(0.55 0.09 170);--chart-4:oklch(0.5 0.12 330);--chart-5:oklch(0.55 0.02 240);--shadow-sm:0 1px 2px oklch(0.2 0.02 240 / 0.06);--shadow-md:0 4px 12px oklch(0.2 0.02 240 / 0.08), 0 1px 3px oklch(0.2 0.02 240 / 0.06);--shadow-lg:0 16px 40px oklch(0.2 0.02 240 / 0.14), 0 2px 6px oklch(0.2 0.02 240 / 0.08);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--radius-xs:2px;--radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:9999px;--size-control-sm:32px;--size-control-md:36px;--size-control-lg:44px;--size-icon:16px;--z-sticky:10;--z-tooltip:50;--z-dialog:100;--font-sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;}
+:root[data-theme=dark]{--surface:oklch(0.175 0.008 240);--surface-raised:oklch(0.215 0.009 240);--surface-sunken:oklch(0.155 0.007 240);--surface-overlay:oklch(0.255 0.01 240);--surface-hover:oklch(1 0 0 / 0.06);--line:oklch(1 0 0 / 0.12);--line-strong:oklch(1 0 0 / 0.42);--ink:oklch(0.94 0.006 240);--ink-muted:oklch(0.74 0.012 240);--ink-disabled:oklch(0.5 0.01 240);--accent:oklch(0.74 0.1 220);--accent-hover:oklch(0.8 0.09 220);--on-accent:oklch(0.2 0.03 230);--accent-text:oklch(0.78 0.09 220);--accent-soft:oklch(0.74 0.1 220 / 0.16);--focus-ring:oklch(0.78 0.11 240);--success:oklch(0.76 0.1 170);--success-text:oklch(0.8 0.09 170);--success-soft:oklch(0.76 0.1 170 / 0.14);--warning:oklch(0.8 0.13 80);--on-warning:oklch(0.25 0.04 70);--warning-text:oklch(0.83 0.12 80);--warning-soft:oklch(0.8 0.13 80 / 0.14);--danger:oklch(0.7 0.15 35);--danger-hover:oklch(0.76 0.13 35);--on-danger:oklch(0.2 0.04 30);--danger-text:oklch(0.78 0.12 35);--danger-soft:oklch(0.7 0.15 35 / 0.16);--scrim:oklch(0.08 0.01 240 / 0.65);--chart-1:oklch(0.74 0.1 220);--chart-2:oklch(0.76 0.13 60);--chart-3:oklch(0.74 0.09 170);--chart-4:oklch(0.74 0.12 330);--chart-5:oklch(0.7 0.02 240);--shadow-sm:0 0 0 1px oklch(1 0 0 / 0.04);--shadow-md:0 0 0 1px oklch(1 0 0 / 0.08);--shadow-lg:0 0 0 1px oklch(1 0 0 / 0.1);}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--surface:oklch(0.175 0.008 240);--surface-raised:oklch(0.215 0.009 240);--surface-sunken:oklch(0.155 0.007 240);--surface-overlay:oklch(0.255 0.01 240);--surface-hover:oklch(1 0 0 / 0.06);--line:oklch(1 0 0 / 0.12);--line-strong:oklch(1 0 0 / 0.42);--ink:oklch(0.94 0.006 240);--ink-muted:oklch(0.74 0.012 240);--ink-disabled:oklch(0.5 0.01 240);--accent:oklch(0.74 0.1 220);--accent-hover:oklch(0.8 0.09 220);--on-accent:oklch(0.2 0.03 230);--accent-text:oklch(0.78 0.09 220);--accent-soft:oklch(0.74 0.1 220 / 0.16);--focus-ring:oklch(0.78 0.11 240);--success:oklch(0.76 0.1 170);--success-text:oklch(0.8 0.09 170);--success-soft:oklch(0.76 0.1 170 / 0.14);--warning:oklch(0.8 0.13 80);--on-warning:oklch(0.25 0.04 70);--warning-text:oklch(0.83 0.12 80);--warning-soft:oklch(0.8 0.13 80 / 0.14);--danger:oklch(0.7 0.15 35);--danger-hover:oklch(0.76 0.13 35);--on-danger:oklch(0.2 0.04 30);--danger-text:oklch(0.78 0.12 35);--danger-soft:oklch(0.7 0.15 35 / 0.16);--scrim:oklch(0.08 0.01 240 / 0.65);--chart-1:oklch(0.74 0.1 220);--chart-2:oklch(0.76 0.13 60);--chart-3:oklch(0.74 0.09 170);--chart-4:oklch(0.74 0.12 330);--chart-5:oklch(0.7 0.02 240);--shadow-sm:0 0 0 1px oklch(1 0 0 / 0.04);--shadow-md:0 0 0 1px oklch(1 0 0 / 0.08);--shadow-lg:0 0 0 1px oklch(1 0 0 / 0.1);color-scheme:dark}}
+
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+/* Stillwater — component styles. Every value comes from a token in tokens.json. */
+
+body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 20px; background: var(--surface); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.sw-preview { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-5); }
+.sw-preview--stack { flex-direction: column; align-items: stretch; max-width: 420px; gap: var(--space-4); }
+.sw-preview--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-items: stretch; }
+
+.sw-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sw-icon { flex: none; display: block; }
+
+/* Focus: one solid ring for everything, survives forced-colors mode */
+.sw-btn:focus-visible, .sw-input:focus-visible, .sw-switch__track:focus-visible,
+.sw-tabs__tab:focus-visible, .sw-tabs__panel:focus-visible, .sw-table__sort:focus-visible, .sw-table-wrap:focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+}
+
+/* ---------- Button ---------- */
+.sw-btn {
+  --_h: var(--size-control-md);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: var(--_h); min-width: var(--_h); padding: 0 var(--space-4);
+  font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap;
+  border-radius: var(--radius-md); border: 1px solid transparent; cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-btn--sm { --_h: var(--size-control-sm); padding: 0 var(--space-3); }
+.sw-btn--lg { --_h: var(--size-control-lg); padding: 0 var(--space-5); font-size: 15px; }
+.sw-btn--primary { background: var(--accent); color: var(--on-accent); }
+.sw-btn--primary:hover:not(:disabled) { background: var(--accent-hover); }
+.sw-btn--secondary { background: var(--surface-raised); color: var(--ink); border-color: var(--line-strong); }
+.sw-btn--secondary:hover:not(:disabled) { background-image: linear-gradient(var(--surface-hover), var(--surface-hover)); }
+.sw-btn--quiet { background: transparent; color: var(--ink); }
+.sw-btn--quiet:hover:not(:disabled) { background: var(--surface-hover); }
+.sw-btn--danger { background: var(--danger); color: var(--on-danger); }
+.sw-btn--danger:hover:not(:disabled) { background: var(--danger-hover); }
+.sw-btn:disabled { cursor: not-allowed; background: var(--surface-sunken); color: var(--ink-disabled); border-color: var(--line); }
+.sw-btn--icon { padding: 0; width: var(--_h); color: var(--ink-muted); }
+.sw-btn--icon:hover:not(:disabled) { color: var(--ink); }
+.sw-btn.is-loading { cursor: progress; }
+.sw-btn__swap { display: inline-grid; place-items: center; transition: filter 160ms ease, opacity 160ms ease; }
+.sw-btn__swap:empty { display: none; }
+.sw-btn--icon .sw-btn__swap, .sw-btn--icon .sw-btn__label { display: none; }
+.sw-spinner { animation: sw-spin 0.8s linear infinite; }
+@keyframes sw-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Fields ---------- */
+.sw-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.sw-field__label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); padding: 0; }
+.sw-field__req { color: var(--danger-text); }
+.sw-field__opt { color: var(--ink-muted); font-weight: 400; }
+.sw-field__hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.sw-field__error { margin: 0; display: flex; gap: var(--space-1); align-items: center; font-size: 12px; line-height: 16px; color: var(--danger-text); font-weight: 500; }
+.sw-field__error .sw-icon { width: 14px; height: 14px; }
+.sw-input {
+  box-sizing: border-box; width: 100%; height: var(--size-control-md); padding: 0 var(--space-3);
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--surface-raised);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  transition: border-color 120ms ease;
+}
+.sw-input--sm { height: var(--size-control-sm); }
+.sw-input--lg { height: var(--size-control-lg); font-size: 16px; }
+.sw-input::placeholder { color: var(--ink-muted); opacity: 1; }
+.sw-input:hover:not(:disabled) { border-color: var(--ink-muted); }
+.sw-input[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; padding: 0 calc(var(--space-3) - 1px); }
+.sw-input:disabled { background: var(--surface-sunken); color: var(--ink-disabled); border-color: var(--line); cursor: not-allowed; }
+.sw-select { position: relative; }
+.sw-select__control { appearance: none; -webkit-appearance: none; padding-right: calc(var(--space-3) * 2 + 16px); cursor: pointer; }
+.sw-select__chevron { position: absolute; right: var(--space-3); top: 50%; transform: translateY(-50%); color: var(--ink-muted); pointer-events: none; }
+
+/* ---------- Checkbox / Radio ---------- */
+.sw-check { display: flex; gap: var(--space-3); align-items: flex-start; }
+.sw-check__box { position: relative; flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.sw-check__input {
+  appearance: none; -webkit-appearance: none; margin: 0; position: absolute; inset: 0; width: 18px; height: 18px; cursor: pointer;
+  background: var(--surface-raised); border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+/* larger hit area: 24px minimum target */
+.sw-check__box::before { content: ""; position: absolute; inset: -3px; }
+.sw-check__input:checked, .sw-check__input:indeterminate { background: var(--accent); border-color: var(--accent); }
+.sw-check__input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.sw-check__input:disabled { background: var(--surface-sunken); border-color: var(--line); cursor: not-allowed; }
+.sw-check__input:disabled:checked { background: var(--ink-disabled); border-color: var(--ink-disabled); }
+.sw-check__mark { position: absolute; inset: 2px; width: 14px; height: 14px; color: var(--on-accent); pointer-events: none;
+  opacity: 0; filter: blur(4px); transform: scale(0.6); transition: opacity 140ms ease, filter 140ms ease, transform 140ms ease; }
+.sw-check__input:checked:not(:indeterminate) ~ .sw-check__mark--check,
+.sw-check__input:indeterminate ~ .sw-check__mark--mixed { opacity: 1; filter: blur(0); transform: scale(1); }
+.sw-check__text { display: flex; flex-direction: column; gap: 2px; }
+.sw-check__label { font-size: 14px; line-height: 20px; color: var(--ink); cursor: pointer; }
+.sw-check__input:disabled ~ * , .sw-check:has(.sw-check__input:disabled) .sw-check__label { color: var(--ink-disabled); cursor: not-allowed; }
+.sw-radio__input { border-radius: var(--radius-full); }
+.sw-radio__input:checked { background: var(--surface-raised); border: 5px solid var(--accent); }
+.sw-radio__dot { display: none; }
+.sw-radios { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.sw-radios legend { margin-bottom: var(--space-2); float: left; width: 100%; }
+.sw-radios > .sw-field__hint { clear: both; margin-top: calc(var(--space-2) * -1); }
+.sw-radios__list { clear: both; display: flex; flex-direction: column; gap: var(--space-3); }
+.sw-radios--horizontal .sw-radios__list { flex-direction: row; flex-wrap: wrap; gap: var(--space-6); }
+
+/* ---------- Switch ---------- */
+.sw-switch { display: flex; gap: var(--space-3); align-items: flex-start; }
+.sw-switch__track {
+  position: relative; flex: none; width: 36px; height: 20px; padding: 0; margin: 0; cursor: pointer;
+  border-radius: var(--radius-full); border: 1.5px solid var(--line-strong); background: var(--surface-sunken);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.sw-switch__track::before { content: ""; position: absolute; inset: -4px -2px; }
+.sw-switch__thumb { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: var(--radius-full); background: var(--ink-muted); transition: transform 160ms ease, background-color 160ms ease; }
+.sw-switch__track[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.sw-switch__track[aria-checked="true"] .sw-switch__thumb { transform: translateX(16px); background: var(--on-accent); }
+.sw-switch__track:disabled { cursor: not-allowed; border-color: var(--line); }
+.sw-switch__track:disabled .sw-switch__thumb { background: var(--ink-disabled); }
+.sw-switch:has(.sw-switch__track:disabled) .sw-check__label { color: var(--ink-disabled); }
+
+/* ---------- Badge ---------- */
+.sw-badge { display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box;
+  font-size: 12px; line-height: 16px; font-weight: 500; border-radius: var(--radius-sm); white-space: nowrap;
+  background: var(--surface-sunken); color: var(--ink); border: 1px solid var(--line); }
+.sw-badge--info { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.sw-badge--success { background: var(--success-soft); color: var(--success-text); border-color: transparent; }
+.sw-badge--warning { background: var(--warning-soft); color: var(--warning-text); border-color: transparent; }
+.sw-badge--danger { background: var(--danger-soft); color: var(--danger-text); border-color: transparent; }
+
+/* ---------- Alert ---------- */
+.sw-alert { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface-raised); }
+.sw-alert__icon { margin-top: 2px; }
+.sw-alert__body { flex: 1; min-width: 0; }
+.sw-alert__title { margin: 0; font-weight: 600; color: var(--ink); }
+.sw-alert__text { color: var(--ink); }
+.sw-alert__title + .sw-alert__text { margin-top: 2px; }
+.sw-alert__text p { margin: 0; }
+.sw-alert__action { margin-top: var(--space-3); }
+.sw-alert__close { margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0; }
+.sw-alert--info { background: var(--accent-soft); border-color: transparent; } .sw-alert--info .sw-alert__icon { color: var(--accent-text); }
+.sw-alert--success { background: var(--success-soft); border-color: transparent; } .sw-alert--success .sw-alert__icon { color: var(--success-text); }
+.sw-alert--warning { background: var(--warning-soft); border-color: transparent; } .sw-alert--warning .sw-alert__icon { color: var(--warning-text); }
+.sw-alert--danger { background: var(--danger-soft); border-color: transparent; } .sw-alert--danger .sw-alert__icon { color: var(--danger-text); }
+
+/* ---------- Tooltip ---------- */
+.sw-tooltip { position: relative; display: inline-flex; }
+.sw-tooltip__bubble {
+  position: absolute; left: 50%; z-index: var(--z-tooltip); width: max-content; max-width: 240px;
+  padding: var(--space-1) var(--space-2); font-size: 12px; line-height: 16px; font-weight: 400;
+  color: var(--ink); background: var(--surface-overlay); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 2px); transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
+}
+.sw-tooltip__bubble--top { bottom: calc(100% + 6px); }
+.sw-tooltip__bubble--bottom { top: calc(100% + 6px); }
+.sw-tooltip__bubble[data-open="true"] { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+
+/* ---------- Tabs ---------- */
+.sw-tabs__list { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+.sw-tabs__tab { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); height: var(--size-control-md); padding: 0 var(--space-3); margin-bottom: -1px;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-muted); background: none; border: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; cursor: pointer; white-space: nowrap; }
+.sw-tabs__tab:hover:not(:disabled) { color: var(--ink); }
+.sw-tabs__tab[aria-selected="true"] { color: var(--ink); }
+.sw-tabs__tab[aria-selected="true"]::after { content: ""; position: absolute; left: var(--space-3); right: var(--space-3); bottom: 0; height: 2px; border-radius: var(--radius-xs); background: var(--accent); }
+.sw-tabs__tab:disabled { color: var(--ink-disabled); cursor: not-allowed; }
+.sw-tabs__tab:focus-visible { outline-offset: -2px; }
+.sw-tabs__count { font-size: 12px; line-height: 16px; padding: 0 6px; border-radius: var(--radius-full); background: var(--surface-sunken); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.sw-tabs__panel { padding: var(--space-4) 0; border-radius: var(--radius-sm); }
+
+/* ---------- Dialog ---------- */
+.sw-dialog { padding: 0; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface-overlay); color: var(--ink); box-shadow: var(--shadow-lg);
+  width: min(480px, calc(100vw - 2 * var(--space-4))); max-height: calc(100dvh - 2 * var(--space-6)); }
+.sw-dialog--sm { width: min(380px, calc(100vw - 2 * var(--space-4))); }
+.sw-dialog--lg { width: min(680px, calc(100vw - 2 * var(--space-4))); }
+.sw-dialog::backdrop { background: var(--scrim); }
+.sw-dialog[open] { animation: sw-dialog-in 160ms ease; }
+@keyframes sw-dialog-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+.sw-dialog__inner { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.sw-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0; }
+.sw-dialog__title { margin: 4px 0 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+.sw-dialog__desc { margin: calc(var(--space-2) * -1) 0 0; color: var(--ink-muted); }
+.sw-dialog__footer { display: flex; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-2); }
+@media (max-width: 480px) { .sw-dialog__footer { flex-direction: column-reverse; } .sw-dialog__footer .sw-btn { width: 100%; height: var(--size-control-lg); } }
+
+/* ---------- Card ---------- */
+.sw-card { box-sizing: border-box; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.sw-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.sw-card__title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
+.sw-card__desc { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.sw-card__actions { display: flex; gap: var(--space-1); margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0; }
+.sw-card__footer { border-top: 1px solid var(--line); padding-top: var(--space-3); font-size: 12px; color: var(--ink-muted); }
+/* nested corner rule: anything flush inside a card's padding uses radius-lg − padding → radius-xs floor */
+.sw-card .sw-table-wrap { border-radius: var(--radius-xs); }
+
+/* ---------- StatCard ---------- */
+.sw-stat { gap: var(--space-1); }
+.sw-stat p { margin: 0; }
+.sw-stat__label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink-muted); }
+.sw-stat__value { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.sw-stat__delta { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.sw-stat__delta--good { color: var(--success-text); }
+.sw-stat__delta--bad { color: var(--danger-text); }
+.sw-stat__delta--neutral { color: var(--ink-muted); }
+.sw-stat__comparison { color: var(--ink-muted); font-weight: 400; }
+
+/* ---------- Table ---------- */
+.sw-table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); }
+.sw-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+.sw-table__caption { caption-side: top; text-align: left; padding: var(--space-3) var(--space-3) var(--space-2); font-weight: 600; color: var(--ink); }
+.sw-table th, .sw-table td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.sw-table tbody tr:last-child > * { border-bottom: 0; }
+.sw-table thead th { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--surface-sunken); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); height: var(--size-control-sm); padding-top: 0; padding-bottom: 0; }
+.sw-table tbody th { font-weight: 500; color: var(--ink); }
+.sw-table tbody tr:hover > * { background-image: linear-gradient(var(--surface-hover), var(--surface-hover)); }
+.sw-table .is-end { text-align: right; }
+.sw-table .is-num { font-variant-numeric: tabular-nums; }
+.sw-table__sort { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; margin: 0; min-height: 24px; font: inherit; font-weight: 500; color: inherit; background: none; border: 0; cursor: pointer; border-radius: var(--radius-xs); }
+.sw-table__sort:hover { color: var(--ink); }
+.sw-table__sort-idle { opacity: 0.6; }
+.sw-table .is-end .sw-table__sort { flex-direction: row-reverse; }
+.sw-table__empty { text-align: center !important; color: var(--ink-muted); padding: var(--space-8) var(--space-3) !important; }
+
+/* ---------- Progress ---------- */
+.sw-progress { display: flex; flex-direction: column; gap: var(--space-2); }
+.sw-progress__top { display: flex; justify-content: space-between; gap: var(--space-4); }
+.sw-progress__value { font-size: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.sw-progress__track { height: 8px; border-radius: var(--radius-full); background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.sw-progress__fill { height: 100%; border-radius: var(--radius-full); background: var(--accent); transition: width 240ms ease; }
+.sw-progress--success .sw-progress__fill { background: var(--success); }
+.sw-progress--warning .sw-progress__fill { background: var(--warning); }
+.sw-progress--danger .sw-progress__fill { background: var(--danger); }
+
+/* ---------- Motion & forced colours ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sw-btn, .sw-btn__swap, .sw-input, .sw-check__input, .sw-check__mark, .sw-switch__track, .sw-switch__thumb,
+  .sw-tooltip__bubble, .sw-progress__fill { transition: none !important; }
+  .sw-dialog[open] { animation: none; }
+  .sw-spinner { animation-duration: 2.4s; }
+}
+@media (forced-colors: active) {
+  .sw-btn, .sw-input, .sw-check__input, .sw-switch__track, .sw-badge, .sw-card, .sw-alert, .sw-table-wrap { border: 1px solid CanvasText; }
+  .sw-check__input:checked, .sw-check__input:indeterminate, .sw-switch__track[aria-checked="true"], .sw-switch__thumb, .sw-progress__fill { background: Highlight; forced-color-adjust: none; }
+  .sw-check__mark { color: HighlightText; }
+  .sw-tabs__tab[aria-selected="true"]::after { background: Highlight; }
+}
+</style>
+<style>
+body{overflow-x:clip}
+.boot{padding:40px;color:var(--ink-muted);font:14px/20px var(--font-sans)}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh}
+.side{position:sticky;top:0;height:100dvh;padding:var(--space-5) var(--space-3);border-right:1px solid var(--line);background:var(--surface-raised)}
+.brand{display:flex;align-items:center;gap:var(--space-2);margin:0 var(--space-2) var(--space-6);font-weight:600;font-size:15px}
+.mark{width:20px;height:20px;border-radius:var(--radius-sm);background:linear-gradient(135deg in oklch,var(--chart-1),var(--chart-3))}
+.side li{flex:none}
+.side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.side a{display:flex;align-items:center;gap:var(--space-3);min-height:var(--size-control-md);padding:0 var(--space-3);border-radius:var(--radius-md);color:var(--ink-muted);text-decoration:none;font-weight:500}
+.side a .sw-badge{margin-left:auto}
+.side a:hover{background:var(--surface-hover);color:var(--ink)}
+.side a[aria-current=page]{background:var(--accent-soft);color:var(--accent-text)}
+.side a:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.main{width:100%;max-width:1240px;padding:var(--space-8) var(--space-10) var(--space-12);display:flex;flex-direction:column;gap:var(--space-6)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6)}
+.eyebrow{margin:0 0 var(--space-2);display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;color:var(--ink-muted);font-size:12px;line-height:16px}
+h1{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:600;letter-spacing:-.01em;text-wrap:balance;max-width:22ch}
+.head__actions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-2)}
+.range{width:180px}
+.toast{position:fixed;bottom:var(--space-6);left:50%;transform:translateX(-50%);z-index:var(--z-tooltip);margin:0;display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);background:var(--ink);color:var(--surface);font-weight:500;box-shadow:var(--shadow-md)}
+.notes{display:flex;flex-direction:column;gap:var(--space-3)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-4)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.span2{grid-column:span 2}
+.chart{display:flex;flex-direction:column;gap:var(--space-3)}
+.legend{display:flex;gap:var(--space-4);font-size:12px;line-height:16px;color:var(--ink-muted)}
+.legend span,.tip span{display:inline-flex;align-items:center;gap:var(--space-2)}
+.sw-line{display:inline-block;width:16px;height:0;border-top:2px solid var(--chart-1)}
+.sw-line--dash{border-top:2px dashed var(--chart-5)}
+.fig{position:relative;height:280px;overflow:hidden;border-radius:var(--radius-xs);outline-offset:4px;touch-action:pan-y;cursor:crosshair}
+.fig:focus-visible{outline:2px solid var(--focus-ring)}
+.fig svg{position:absolute;inset:0;display:block}
+.fig .gl{stroke:var(--line);stroke-width:1}
+.tick{fill:var(--ink-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.ln{fill:none;stroke:var(--chart-1);stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
+.ln--prev{stroke:var(--chart-5);stroke-width:1.75;stroke-dasharray:5 4}
+.cross{stroke:var(--line-strong);stroke-width:1}
+.dot{fill:var(--surface-raised);stroke:var(--chart-1);stroke-width:2.25}
+.dot--prev{stroke:var(--chart-5);stroke-width:1.75}
+.tip{position:absolute;width:168px;padding:var(--space-2) var(--space-3);display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;background:var(--surface-overlay);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-md);pointer-events:none;transition:left 120ms ease}
+.tip strong{font-weight:600}
+.tip em{font-style:normal;color:var(--success-text);font-weight:500;margin-left:auto}
+.bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-4)}
+.bars li{display:grid;grid-template-columns:1fr auto;gap:6px var(--space-3)}
+.bars__label{font-size:14px}
+.bars__value{font-variant-numeric:tabular-nums;font-weight:500;text-align:right}
+.bars__track{grid-column:1/-1;height:8px;border-radius:var(--radius-full);background:var(--surface-sunken)}
+.bars__fill{display:block;height:100%;border-radius:var(--radius-full);background:var(--chart-1)}
+.pos{color:var(--success-text);font-weight:500}.neg{color:var(--danger-text);font-weight:500}
+.sw-card .sw-table-wrap{border:0;background:none}
+.sw-card .sw-tabs__panel{padding-bottom:0}
+.usage{display:flex;flex-direction:column;gap:var(--space-5);align-items:stretch}
+.usage .sw-tooltip{align-self:flex-start}
+.usage .sw-field__hint{display:flex;gap:var(--space-2);align-items:flex-start}
+.inline{margin-top:2px;color:var(--warning-text)}
+.form{display:flex;flex-direction:column;gap:var(--space-4)}
+.own{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface-raised);padding:0 var(--space-5)}
+.own summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;border-radius:var(--radius-sm)}
+.own summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.own[open]{padding-bottom:var(--space-5)}
+.own p{margin:0 0 var(--space-4);color:var(--ink-muted);max-width:65ch}
+.own__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
+.foot{margin:0;font-size:12px;color:var(--ink-muted)}
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.span2{grid-column:1/-1}}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:sticky;top:0;z-index:var(--z-sticky);height:auto;display:flex;align-items:center;gap:var(--space-4);padding:var(--space-2) var(--space-4);border-right:0;border-bottom:1px solid var(--line)}
+  .brand{margin:0;flex:none}
+  .side ul{flex-direction:row;overflow-x:auto;scrollbar-width:none;mask:linear-gradient(90deg,transparent,black 4% 92%,transparent)}
+  .side a{white-space:nowrap}
+  .side a .sw-icon{display:none}
+  .main{padding:var(--space-6) var(--space-4) var(--space-10)}
+  .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .head__actions{width:100%}
+  .range{width:100%}
+  .head__actions .sw-btn{flex:1;height:var(--size-control-lg)}
+  .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3)}
+  .sw-stat{padding:var(--space-4)}
+  .sw-stat__value{font-size:22px;line-height:28px}
+  .sw-stat__comparison{display:none}
+  .fig{height:240px}
+  .tip{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"><p class="boot">Loading the Stillwater dashboard…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>/* @ds-bundle: {"format":4,"namespace":"Stillwater","components":[{"name":"Button"},{"name":"IconButton"},{"name":"TextField"},{"name":"Select"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"Switch"},{"name":"Badge"},{"name":"Alert"},{"name":"Tooltip"},{"name":"Tabs"},{"name":"Dialog"},{"name":"Card"},{"name":"StatCard"},{"name":"Table"},{"name":"Progress"},{"name":"Icon"},{"name":"VisuallyHidden"}]} */
+(function(){
+"use strict";
+"use strict";
+
+/* Stillwater — accessible React components. Source of components/bundle.js. */
+const React = window.React;
+const { useState, useRef, useEffect, useId, useCallback, forwardRef, cloneElement } = React;
+const cx = (...a) => a.filter(Boolean).join(" ");
+/* ---------- Icon ---------- */
+const PATHS = {
+    check: "M4 12.5l5 5L20 6.5",
+    minus: "M5 12h14",
+    x: "M6 6l12 12M18 6L6 18",
+    "chevron-down": "M6 9l6 6 6-6",
+    "chevron-up": "M6 15l6-6 6 6",
+    "arrow-up": "M12 19V5M6 11l6-6 6 6",
+    "arrow-down": "M12 5v14M6 13l6 6 6-6",
+    "arrow-right": "M5 12h14M13 6l6 6-6 6",
+    sort: "M8 9l4-4 4 4M8 15l4 4 4-4",
+    info: "M12 11v5M12 8h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    "check-circle": "M8 12.5l3 3 5-6M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    "alert-triangle": "M12 9v4M12 16.5h.01M10.3 4.2L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z",
+    "alert-circle": "M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    download: "M12 4v11M7 10l5 5 5-5M5 20h14",
+    filter: "M4 5h16l-6 8v6l-4-2v-4z",
+    more: "M5 12h.01M12 12h.01M19 12h.01",
+    plus: "M12 5v14M5 12h14",
+    search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5",
+    refresh: "M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4",
+};
+function Icon({ name, size = 16, strokeWidth = 1.75, label, className, ...rest }) {
+    const d = PATHS[name] || PATHS.info;
+    return (React.createElement("svg", { viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor", strokeWidth: strokeWidth, strokeLinecap: "round", strokeLinejoin: "round", className: cx("sw-icon", className), role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, focusable: "false", ...rest },
+        React.createElement("path", { d: d })));
+}
+function VisuallyHidden({ children, as: Tag = "span" }) {
+    return React.createElement(Tag, { className: "sw-sr-only" }, children);
+}
+function Spinner({ size = 16 }) {
+    return (React.createElement("svg", { className: "sw-spinner", viewBox: "0 0 24 24", width: size, height: size, "aria-hidden": "true", focusable: "false" },
+        React.createElement("circle", { cx: "12", cy: "12", r: "9", fill: "none", stroke: "currentColor", strokeWidth: "2.25", strokeOpacity: "0.25" }),
+        React.createElement("path", { d: "M21 12a9 9 0 0 0-9-9", fill: "none", stroke: "currentColor", strokeWidth: "2.25", strokeLinecap: "round" })));
+}
+/* ---------- Button ---------- */
+const Button = forwardRef(function Button({ variant = "secondary", size = "md", loading = false, iconStart, iconEnd, className, children, disabled, type = "button", ...rest }, ref) {
+    return (React.createElement("button", { ref: ref, type: type, className: cx("sw-btn", "sw-btn--" + variant, "sw-btn--" + size, loading && "is-loading", className), disabled: disabled, "aria-busy": loading || undefined, ...rest },
+        React.createElement("span", { className: "sw-btn__swap", "data-state": loading ? "loading" : "idle", "aria-hidden": "true" }, loading ? React.createElement(Spinner, null) : iconStart ? React.createElement(Icon, { name: iconStart }) : null),
+        React.createElement("span", { className: "sw-btn__label" }, children),
+        iconEnd && !loading ? React.createElement(Icon, { name: iconEnd }) : null));
+});
+const IconButton = forwardRef(function IconButton({ icon, label, variant = "quiet", size = "md", className, ...rest }, ref) {
+    return (React.createElement("button", { ref: ref, type: "button", "aria-label": label, className: cx("sw-btn", "sw-btn--" + variant, "sw-btn--" + size, "sw-btn--icon", className), ...rest },
+        React.createElement(Icon, { name: icon })));
+});
+/* ---------- Field wrapper (label + hint + error) ---------- */
+function useFieldIds(id) {
+    const auto = useId();
+    const base = id || "sw" + auto.replace(/:/g, "");
+    return { id: base, hint: base + "-hint", error: base + "-error" };
+}
+function FieldMessages({ ids, hint, error }) {
+    return (React.createElement(React.Fragment, null,
+        hint ? React.createElement("p", { id: ids.hint, className: "sw-field__hint" }, hint) : null,
+        error ? (React.createElement("p", { id: ids.error, className: "sw-field__error" },
+            React.createElement(Icon, { name: "alert-circle" }),
+            " ",
+            React.createElement("span", null, error))) : null));
+}
+function describedBy(ids, hint, error, extra) {
+    return [extra, hint && ids.hint, error && ids.error].filter(Boolean).join(" ") || undefined;
+}
+function LabelText({ children, required, optional }) {
+    return (React.createElement(React.Fragment, null,
+        children,
+        required ? React.createElement("span", { className: "sw-field__req", "aria-hidden": "true" }, " *") : null,
+        optional ? React.createElement("span", { className: "sw-field__opt" }, " (optional)") : null));
+}
+const TextField = forwardRef(function TextField({ label, hint, error, required, optional, id, className, size = "md", type = "text", ...rest }, ref) {
+    const ids = useFieldIds(id);
+    return (React.createElement("div", { className: cx("sw-field", className) },
+        React.createElement("label", { htmlFor: ids.id, className: "sw-field__label" },
+            React.createElement(LabelText, { required: required, optional: optional }, label)),
+        React.createElement("input", { ref: ref, id: ids.id, type: type, required: required, className: cx("sw-input", "sw-input--" + size), "aria-invalid": error ? true : undefined, "aria-describedby": describedBy(ids, hint, error, rest["aria-describedby"]), ...rest }),
+        React.createElement(FieldMessages, { ids: ids, hint: hint, error: error })));
+});
+const Select = forwardRef(function Select({ label, hint, error, required, id, options, placeholder, className, size = "md", children, ...rest }, ref) {
+    const ids = useFieldIds(id);
+    return (React.createElement("div", { className: cx("sw-field", className) },
+        React.createElement("label", { htmlFor: ids.id, className: "sw-field__label" },
+            React.createElement(LabelText, { required: required }, label)),
+        React.createElement("div", { className: "sw-select" },
+            React.createElement("select", { ref: ref, id: ids.id, required: required, className: cx("sw-input", "sw-input--" + size, "sw-select__control"), "aria-invalid": error ? true : undefined, "aria-describedby": describedBy(ids, hint, error), ...rest },
+                placeholder ? React.createElement("option", { value: "", disabled: true }, placeholder) : null,
+                options ? options.map((o) => {
+                    const opt = typeof o === "string" ? { value: o, label: o } : o;
+                    return React.createElement("option", { key: opt.value, value: opt.value, disabled: opt.disabled }, opt.label);
+                }) : children),
+            React.createElement(Icon, { name: "chevron-down", className: "sw-select__chevron" })),
+        React.createElement(FieldMessages, { ids: ids, hint: hint, error: error })));
+});
+/* ---------- Checkbox ---------- */
+const Checkbox = forwardRef(function Checkbox({ label, description, indeterminate = false, id, className, ...rest }, ref) {
+    const ids = useFieldIds(id);
+    const inner = useRef(null);
+    const setRef = useCallback((el) => {
+        inner.current = el;
+        if (typeof ref === "function")
+            ref(el);
+        else if (ref)
+            ref.current = el;
+    }, [ref]);
+    useEffect(() => { if (inner.current)
+        inner.current.indeterminate = !!indeterminate; }, [indeterminate]);
+    return (React.createElement("div", { className: cx("sw-check", className) },
+        React.createElement("span", { className: "sw-check__box" },
+            React.createElement("input", { ref: setRef, id: ids.id, type: "checkbox", className: "sw-check__input", "aria-describedby": description ? ids.hint : undefined, ...rest }),
+            React.createElement(Icon, { name: "check", className: "sw-check__mark sw-check__mark--check", strokeWidth: 2.5 }),
+            React.createElement(Icon, { name: "minus", className: "sw-check__mark sw-check__mark--mixed", strokeWidth: 2.5 })),
+        React.createElement("span", { className: "sw-check__text" },
+            React.createElement("label", { htmlFor: ids.id, className: "sw-check__label" }, label),
+            description ? React.createElement("span", { id: ids.hint, className: "sw-field__hint" }, description) : null)));
+});
+/* ---------- RadioGroup ---------- */
+function RadioGroup({ legend, name, options, value, defaultValue, onChange, hint, orientation = "vertical", className }) {
+    const ids = useFieldIds();
+    const groupName = name || ids.id;
+    const controlled = value !== undefined;
+    const [inner, setInner] = useState(defaultValue);
+    const current = controlled ? value : inner;
+    return (React.createElement("fieldset", { className: cx("sw-radios", "sw-radios--" + orientation, className), "aria-describedby": hint ? ids.hint : undefined },
+        React.createElement("legend", { className: "sw-field__label" }, legend),
+        hint ? React.createElement("p", { id: ids.hint, className: "sw-field__hint" }, hint) : null,
+        React.createElement("div", { className: "sw-radios__list" }, options.map((o) => {
+            const oid = ids.id + "-" + o.value;
+            return (React.createElement("div", { className: "sw-check sw-radio", key: o.value },
+                React.createElement("span", { className: "sw-check__box sw-radio__box" },
+                    React.createElement("input", { type: "radio", id: oid, name: groupName, value: o.value, className: "sw-check__input sw-radio__input", checked: current === o.value, disabled: o.disabled, "aria-describedby": o.description ? oid + "-d" : undefined, onChange: () => { if (!controlled)
+                            setInner(o.value); onChange && onChange(o.value); } }),
+                    React.createElement("span", { className: "sw-radio__dot", "aria-hidden": "true" })),
+                React.createElement("span", { className: "sw-check__text" },
+                    React.createElement("label", { htmlFor: oid, className: "sw-check__label" }, o.label),
+                    o.description ? React.createElement("span", { id: oid + "-d", className: "sw-field__hint" }, o.description) : null)));
+        }))));
+}
+/* ---------- Switch ---------- */
+function Switch({ label, description, checked, defaultChecked = false, onChange, disabled, id, className }) {
+    const ids = useFieldIds(id);
+    const controlled = checked !== undefined;
+    const [inner, setInner] = useState(defaultChecked);
+    const on = controlled ? checked : inner;
+    return (React.createElement("div", { className: cx("sw-switch", className) },
+        React.createElement("button", { type: "button", role: "switch", id: ids.id, "aria-checked": on, disabled: disabled, "aria-labelledby": ids.id + "-l", "aria-describedby": description ? ids.hint : undefined, className: "sw-switch__track", onClick: () => { const n = !on; if (!controlled)
+                setInner(n); onChange && onChange(n); } },
+            React.createElement("span", { className: "sw-switch__thumb", "aria-hidden": "true" })),
+        React.createElement("span", { className: "sw-check__text" },
+            React.createElement("label", { id: ids.id + "-l", htmlFor: ids.id, className: "sw-check__label" }, label),
+            description ? React.createElement("span", { id: ids.hint, className: "sw-field__hint" }, description) : null)));
+}
+/* ---------- Badge ---------- */
+const TONE_ICON = { info: "info", success: "check-circle", warning: "alert-triangle", danger: "alert-circle" };
+function Badge({ tone = "neutral", icon, children, className }) {
+    const iconName = icon === false ? null : icon || TONE_ICON[tone];
+    return (React.createElement("span", { className: cx("sw-badge", "sw-badge--" + tone, className) },
+        iconName ? React.createElement(Icon, { name: iconName, size: 12, strokeWidth: 2 }) : null,
+        children));
+}
+/* ---------- Alert ---------- */
+function Alert({ tone = "info", title, children, onDismiss, action, className }) {
+    const role = tone === "danger" ? "alert" : "status";
+    return (React.createElement("div", { role: role, className: cx("sw-alert", "sw-alert--" + tone, className) },
+        React.createElement(Icon, { name: TONE_ICON[tone] || "info", className: "sw-alert__icon" }),
+        React.createElement("div", { className: "sw-alert__body" },
+            title ? React.createElement("p", { className: "sw-alert__title" }, title) : null,
+            children ? React.createElement("div", { className: "sw-alert__text" }, children) : null,
+            action ? React.createElement("div", { className: "sw-alert__action" }, action) : null),
+        onDismiss ? React.createElement(IconButton, { icon: "x", label: "Dismiss", size: "sm", onClick: onDismiss, className: "sw-alert__close" }) : null));
+}
+/* ---------- Tooltip ---------- */
+function Tooltip({ content, children, placement = "top" }) {
+    const ids = useFieldIds();
+    const [open, setOpen] = useState(false);
+    const hideTimer = useRef(null);
+    const show = () => { clearTimeout(hideTimer.current); setOpen(true); };
+    const hide = () => { clearTimeout(hideTimer.current); hideTimer.current = setTimeout(() => setOpen(false), 120); };
+    useEffect(() => {
+        if (!open)
+            return;
+        const onKey = (e) => { if (e.key === "Escape")
+            setOpen(false); };
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [open]);
+    useEffect(() => () => clearTimeout(hideTimer.current), []);
+    const child = React.Children.only(children);
+    const trigger = cloneElement(child, {
+        "aria-describedby": cx(child.props["aria-describedby"], ids.id),
+        onFocus: (e) => { show(); child.props.onFocus && child.props.onFocus(e); },
+        onBlur: (e) => { setOpen(false); child.props.onBlur && child.props.onBlur(e); },
+    });
+    return (React.createElement("span", { className: "sw-tooltip", onPointerEnter: show, onPointerLeave: hide },
+        trigger,
+        React.createElement("span", { id: ids.id, role: "tooltip", className: cx("sw-tooltip__bubble", "sw-tooltip__bubble--" + placement), "data-open": open }, content)));
+}
+/* ---------- Tabs ---------- */
+function Tabs({ tabs, value, defaultValue, onChange, label, className }) {
+    const ids = useFieldIds();
+    const controlled = value !== undefined;
+    const [inner, setInner] = useState(defaultValue || (tabs[0] && tabs[0].id));
+    const current = controlled ? value : inner;
+    const refs = useRef({});
+    const enabled = tabs.filter((t) => !t.disabled);
+    const select = (id, focus) => {
+        if (!controlled)
+            setInner(id);
+        onChange && onChange(id);
+        if (focus && refs.current[id])
+            refs.current[id].focus();
+    };
+    const onKeyDown = (e) => {
+        const i = enabled.findIndex((t) => t.id === current);
+        let next = null;
+        if (e.key === "ArrowRight")
+            next = enabled[(i + 1) % enabled.length];
+        else if (e.key === "ArrowLeft")
+            next = enabled[(i - 1 + enabled.length) % enabled.length];
+        else if (e.key === "Home")
+            next = enabled[0];
+        else if (e.key === "End")
+            next = enabled[enabled.length - 1];
+        if (next) {
+            e.preventDefault();
+            select(next.id, true);
+        }
+    };
+    return (React.createElement("div", { className: cx("sw-tabs", className) },
+        React.createElement("div", { role: "tablist", "aria-label": label, className: "sw-tabs__list", onKeyDown: onKeyDown }, tabs.map((t) => {
+            const sel = t.id === current;
+            return (React.createElement("button", { key: t.id, type: "button", role: "tab", id: ids.id + "-tab-" + t.id, ref: (el) => (refs.current[t.id] = el), "aria-selected": sel, "aria-controls": ids.id + "-panel-" + t.id, tabIndex: sel ? 0 : -1, disabled: t.disabled, className: "sw-tabs__tab", onClick: () => select(t.id) },
+                t.label,
+                t.count !== undefined ? React.createElement("span", { className: "sw-tabs__count" }, t.count) : null));
+        })),
+        tabs.map((t) => (React.createElement("div", { key: t.id, role: "tabpanel", id: ids.id + "-panel-" + t.id, "aria-labelledby": ids.id + "-tab-" + t.id, hidden: t.id !== current, tabIndex: 0, className: "sw-tabs__panel" }, t.id === current ? t.content : null)))));
+}
+/* ---------- Dialog ---------- */
+function Dialog({ open, onClose, title, description, children, footer, size = "md", closeLabel = "Close" }) {
+    const ref = useRef(null);
+    const opener = useRef(null);
+    const ids = useFieldIds();
+    useEffect(() => {
+        const d = ref.current;
+        if (!d)
+            return;
+        if (open && !d.open) {
+            opener.current = document.activeElement;
+            d.showModal();
+        }
+        else if (!open && d.open) {
+            d.close();
+        }
+        if (!open && opener.current && opener.current.focus) {
+            opener.current.focus();
+            opener.current = null;
+        }
+    }, [open]);
+    return (React.createElement("dialog", { ref: ref, className: cx("sw-dialog", "sw-dialog--" + size), "aria-labelledby": ids.id + "-t", "aria-describedby": description ? ids.id + "-d" : undefined, onCancel: (e) => { e.preventDefault(); onClose && onClose(); }, onClick: (e) => { if (e.target === ref.current)
+            onClose && onClose(); } },
+        React.createElement("div", { className: "sw-dialog__inner" },
+            React.createElement("header", { className: "sw-dialog__header" },
+                React.createElement("h2", { id: ids.id + "-t", className: "sw-dialog__title" }, title),
+                React.createElement(IconButton, { icon: "x", label: closeLabel, size: "sm", onClick: () => onClose && onClose() })),
+            description ? React.createElement("p", { id: ids.id + "-d", className: "sw-dialog__desc" }, description) : null,
+            children ? React.createElement("div", { className: "sw-dialog__body" }, children) : null,
+            footer ? React.createElement("footer", { className: "sw-dialog__footer" }, footer) : null)));
+}
+/* ---------- Card ---------- */
+function Card({ title, description, actions, children, footer, as: Tag = "section", className }) {
+    const ids = useFieldIds();
+    return (React.createElement(Tag, { className: cx("sw-card", className), "aria-labelledby": title ? ids.id + "-t" : undefined },
+        title || actions ? (React.createElement("div", { className: "sw-card__header" },
+            React.createElement("div", null,
+                title ? React.createElement("h3", { id: ids.id + "-t", className: "sw-card__title" }, title) : null,
+                description ? React.createElement("p", { className: "sw-card__desc" }, description) : null),
+            actions ? React.createElement("div", { className: "sw-card__actions" }, actions) : null)) : null,
+        children ? React.createElement("div", { className: "sw-card__body" }, children) : null,
+        footer ? React.createElement("div", { className: "sw-card__footer" }, footer) : null));
+}
+/* ---------- StatCard ---------- */
+function StatCard({ label, value, delta, comparison = "vs previous period", trend = "flat", goodDirection = "up", hint, className }) {
+    const good = trend === "flat" ? "neutral" : trend === goodDirection ? "good" : "bad";
+    const word = trend === "up" ? "Up" : trend === "down" ? "Down" : "No change";
+    return (React.createElement("div", { className: cx("sw-card", "sw-stat", className) },
+        React.createElement("p", { className: "sw-stat__label" }, label),
+        React.createElement("p", { className: "sw-stat__value" }, value),
+        delta !== undefined ? (React.createElement("p", { className: cx("sw-stat__delta", "sw-stat__delta--" + good) },
+            React.createElement(Icon, { name: trend === "up" ? "arrow-up" : trend === "down" ? "arrow-down" : "minus", size: 14, strokeWidth: 2 }),
+            React.createElement("span", null,
+                React.createElement(VisuallyHidden, null,
+                    word,
+                    " "),
+                delta),
+            React.createElement("span", { className: "sw-stat__comparison" }, comparison))) : null,
+        hint ? React.createElement("p", { className: "sw-field__hint" }, hint) : null));
+}
+/* ---------- Table ---------- */
+function Table({ caption, hideCaption = false, columns, rows, rowKey = "id", sort, defaultSort, onSortChange, emptyMessage = "No results", className }) {
+    const controlled = sort !== undefined;
+    const [inner, setInner] = useState(defaultSort || null);
+    const current = controlled ? sort : inner;
+    const sorted = React.useMemo(() => {
+        if (!current || controlled)
+            return rows;
+        const col = columns.find((c) => c.key === current.key);
+        const get = col && col.sortValue ? col.sortValue : (r) => r[current.key];
+        return [...rows].sort((a, b) => {
+            const x = get(a), y = get(b);
+            const r = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
+            return current.direction === "desc" ? -r : r;
+        });
+    }, [rows, current, columns, controlled]);
+    const toggle = (key) => {
+        const next = current && current.key === key && current.direction === "asc" ? { key, direction: "desc" } : { key, direction: "asc" };
+        if (!controlled)
+            setInner(next);
+        onSortChange && onSortChange(next);
+    };
+    return (React.createElement("div", { className: cx("sw-table-wrap", className), tabIndex: 0, role: "region", "aria-label": typeof caption === "string" ? caption : undefined },
+        React.createElement("table", { className: "sw-table" },
+            React.createElement("caption", { className: hideCaption ? "sw-sr-only" : "sw-table__caption" }, caption),
+            React.createElement("thead", null,
+                React.createElement("tr", null, columns.map((c) => {
+                    const active = current && current.key === c.key;
+                    const ariaSort = active ? (current.direction === "asc" ? "ascending" : "descending") : c.sortable ? "none" : undefined;
+                    return (React.createElement("th", { key: c.key, scope: "col", "aria-sort": ariaSort, className: cx(c.align === "end" && "is-end") }, c.sortable ? (React.createElement("button", { type: "button", className: "sw-table__sort", onClick: () => toggle(c.key) },
+                        c.header,
+                        React.createElement(Icon, { name: active ? (current.direction === "asc" ? "arrow-up" : "arrow-down") : "sort", size: 14, className: active ? "" : "sw-table__sort-idle" }))) : c.header));
+                }))),
+            React.createElement("tbody", null, sorted.length === 0 ? (React.createElement("tr", null,
+                React.createElement("td", { colSpan: columns.length, className: "sw-table__empty" }, emptyMessage))) : sorted.map((r) => (React.createElement("tr", { key: r[rowKey] }, columns.map((c, i) => {
+                const content = c.render ? c.render(r) : r[c.key];
+                const cls = cx(c.align === "end" && "is-end", c.numeric && "is-num");
+                return i === 0 && c.rowHeader !== false
+                    ? React.createElement("th", { key: c.key, scope: "row", className: cls }, content)
+                    : React.createElement("td", { key: c.key, className: cls }, content);
+            }))))))));
+}
+/* ---------- Progress ---------- */
+function Progress({ label, value, max = 100, showValue = true, valueText, tone = "accent", className }) {
+    const ids = useFieldIds();
+    const pct = Math.max(0, Math.min(100, (value / max) * 100));
+    const text = valueText || Math.round(pct) + "%";
+    return (React.createElement("div", { className: cx("sw-progress", "sw-progress--" + tone, className) },
+        React.createElement("div", { className: "sw-progress__top" },
+            React.createElement("span", { id: ids.id + "-l", className: "sw-field__label" }, label),
+            showValue ? React.createElement("span", { className: "sw-progress__value", "aria-hidden": "true" }, text) : null),
+        React.createElement("div", { className: "sw-progress__track", role: "progressbar", "aria-labelledby": ids.id + "-l", "aria-valuemin": 0, "aria-valuemax": max, "aria-valuenow": value, "aria-valuetext": text },
+            React.createElement("div", { className: "sw-progress__fill", style: { width: pct + "%" } }))));
+}
+
+var W=window;W.Stillwater=Object.assign(W.Stillwater||{},{Button,IconButton,TextField,Select,Checkbox,RadioGroup,Switch,Badge,Alert,Tooltip,Tabs,Dialog,Card,StatCard,Table,Progress,Icon,VisuallyHidden});
+})();
+</script>
+<script>"use strict";
+
+{
+    const React = window.React, ReactDOM = window.ReactDOM;
+    const { useState, useRef, useEffect, useMemo } = React;
+    const { Button, IconButton, TextField, Select, Checkbox, RadioGroup, Switch, Badge, Alert, Tooltip, Tabs, Dialog, Card, StatCard, Table, Progress, Icon, VisuallyHidden } = window.Stillwater;
+    /* ---------- sample data (Kestrel Cloud is fictional) ---------- */
+    const MONTHS = ["Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026", "Jul 2026", "Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026"];
+    const MRR = [31.2, 32.0, 33.5, 34.1, 35.8, 36.4, 37.9, 39.2, 40.1, 41.8, 43.0, 48.2];
+    const LAST = [24.0, 24.6, 25.3, 26.0, 26.4, 27.1, 27.9, 28.3, 29.0, 29.8, 30.5, 31.4];
+    const SAMPLE = MONTHS.map((m, i) => ({ month: m, mrr: MRR[i], lastYear: LAST[i] }));
+    const CUSTOMERS = { now: 1284, prev: 1232 };
+    const CHURN = { now: 2.1, prev: 1.8 };
+    const REGIONS = [
+        { id: "eu", region: "Europe", status: "success", customers: 562, mrr: 21840, change: 15.8 },
+        { id: "na", region: "North America", status: "success", customers: 468, mrr: 17350, change: 10.2 },
+        { id: "ap", region: "Asia Pacific", status: "success", customers: 171, mrr: 6120, change: 11.4 },
+        { id: "la", region: "Latin America", status: "warning", customers: 57, mrr: 1900, change: -3.1 },
+        { id: "mea", region: "Middle East & Africa", status: "success", customers: 26, mrr: 990, change: 6.0 },
+    ];
+    const PLANS = [
+        { id: "starter", plan: "Starter", customers: 656, mrr: 9840 },
+        { id: "team", plan: "Team", customers: 488, mrr: 22560 },
+        { id: "business", plan: "Business", customers: 140, mrr: 15800 },
+    ];
+    const CHANNELS = [["Organic search", 412], ["Referral", 236], ["Paid social", 148], ["Partners", 97], ["Direct", 81]];
+    const STATUS = { success: "Healthy", warning: "Delayed", danger: "Down" };
+    const eur = (n) => "€" + Math.round(n).toLocaleString("en-US");
+    const k = (n) => "€" + n.toFixed(1) + "k";
+    const pct = (a, b) => ((a - b) / b) * 100;
+    const signed = (n, unit = "%") => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1) + unit;
+    /* ---------- revenue chart: SVG at real pixel size, pointer + keyboard ---------- */
+    const narrowH = (w) => (w < 520 ? 240 : 280);
+    function RevenueChart({ rows }) {
+        const box = useRef(null);
+        const [w, setW] = useState(640);
+        const [active, setActive] = useState(rows.length - 1);
+        useEffect(() => {
+            const el = box.current;
+            if (!el)
+                return;
+            const ro = new ResizeObserver(() => setW(el.clientWidth || 640));
+            ro.observe(el);
+            return () => ro.disconnect();
+        }, []);
+        useEffect(() => setActive(rows.length - 1), [rows.length]);
+        const H = narrowH(w), L = 48, R = 12, T = 12, B = 28;
+        const max = Math.max(...rows.map((r) => Math.max(r.mrr, r.lastYear)));
+        const top = Math.ceil(max / 10) * 10 || 10;
+        const x = (i) => L + (rows.length === 1 ? 0 : (i * (w - L - R)) / (rows.length - 1));
+        const y = (v) => T + (1 - v / top) * (H - T - B);
+        const line = (key) => rows.map((r, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(r[key]).toFixed(1)).join(" ");
+        const area = line("mrr") + ` L${x(rows.length - 1)} ${H - B} L${x(0)} ${H - B} Z`;
+        const step = top > 60 ? 20 : 10;
+        const ticks = Array.from({ length: Math.floor(top / step) + 1 }, (_, i) => i * step);
+        const narrow = w < 520;
+        const a = rows[Math.min(active, rows.length - 1)];
+        const near = (e) => {
+            const r = box.current.getBoundingClientRect();
+            const px = e.clientX - r.left;
+            let best = 0;
+            rows.forEach((_, i) => { if (Math.abs(x(i) - px) < Math.abs(x(best) - px))
+                best = i; });
+            setActive(best);
+        };
+        const onKey = (e) => {
+            if (e.key === "ArrowRight") {
+                e.preventDefault();
+                setActive((i) => Math.min(rows.length - 1, i + 1));
+            }
+            if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                setActive((i) => Math.max(0, i - 1));
+            }
+            if (e.key === "Home") {
+                e.preventDefault();
+                setActive(0);
+            }
+            if (e.key === "End") {
+                e.preventDefault();
+                setActive(rows.length - 1);
+            }
+        };
+        const first = rows[0], last = rows[rows.length - 1];
+        const summary = `Monthly recurring revenue from ${first.month} to ${last.month}: rose from ${k(first.mrr)} to ${k(last.mrr)}. The previous year went from ${k(first.lastYear)} to ${k(last.lastYear)}. Use left and right arrow keys to read each month.`;
+        const tipLeft = Math.min(Math.max(x(active) - 84, 0), Math.max(0, w - 168));
+        const tipTop = y(a.mrr) < H / 2 ? H - B - 78 : T;
+        return (React.createElement("div", { className: "chart" },
+            React.createElement("div", { className: "legend", "aria-hidden": "true" },
+                React.createElement("span", null,
+                    React.createElement("i", { className: "sw-line" }),
+                    " This year"),
+                React.createElement("span", null,
+                    React.createElement("i", { className: "sw-line sw-line--dash" }),
+                    " Previous year")),
+            React.createElement("div", { ref: box, className: "fig", tabIndex: 0, role: "img", "aria-label": summary, onPointerMove: near, onKeyDown: onKey },
+                React.createElement("svg", { width: w, height: H, viewBox: `0 0 ${w} ${H}`, "aria-hidden": "true" },
+                    React.createElement("defs", null,
+                        React.createElement("linearGradient", { id: "fill", x1: "0", y1: "0", x2: "0", y2: "1" },
+                            React.createElement("stop", { offset: "0", stopColor: "var(--chart-1)", stopOpacity: "0.18" }),
+                            React.createElement("stop", { offset: "1", stopColor: "var(--chart-1)", stopOpacity: "0" }))),
+                    ticks.map((t) => (React.createElement("g", { key: t },
+                        React.createElement("line", { x1: L, x2: w - R, y1: y(t), y2: y(t), className: "gl" }),
+                        React.createElement("text", { x: L - 8, y: y(t) + 4, textAnchor: "end", className: "tick" }, "€" + t + "k")))),
+                    rows.map((r, i) => (!narrow || i % 2 === (rows.length - 1) % 2) && (React.createElement("text", { key: r.month, x: x(i), y: H - 8, textAnchor: i === 0 ? "start" : i === rows.length - 1 ? "end" : "middle", className: "tick" }, r.month.slice(0, 3)))),
+                    React.createElement("path", { d: area, fill: "url(#fill)" }),
+                    React.createElement("path", { d: line("lastYear"), className: "ln ln--prev" }),
+                    React.createElement("path", { d: line("mrr"), className: "ln" }),
+                    React.createElement("line", { x1: x(active), x2: x(active), y1: T, y2: H - B, className: "cross" }),
+                    React.createElement("circle", { cx: x(active), cy: y(a.lastYear), r: "3.5", className: "dot dot--prev" }),
+                    React.createElement("circle", { cx: x(active), cy: y(a.mrr), r: "4.5", className: "dot" })),
+                React.createElement("div", { className: "tip", style: { left: tipLeft + "px", top: tipTop + "px" }, "aria-hidden": "true" },
+                    React.createElement("strong", null, a.month),
+                    React.createElement("span", null,
+                        React.createElement("i", { className: "sw-line" }),
+                        k(a.mrr)),
+                    React.createElement("span", null,
+                        React.createElement("i", { className: "sw-line sw-line--dash" }),
+                        k(a.lastYear),
+                        " ",
+                        React.createElement("em", null, signed(pct(a.mrr, a.lastYear)))))),
+            React.createElement("p", { className: "sw-sr-only", "aria-live": "polite" }, `${a.month}: ${k(a.mrr)}, previous year ${k(a.lastYear)}`)));
+    }
+    /* ---------- create-alert dialog ---------- */
+    function AlertDialog({ open, onClose, onCreate }) {
+        const [name, setName] = useState("");
+        const [threshold, setThreshold] = useState("5");
+        const [tried, setTried] = useState(false);
+        const nameErr = tried && !name.trim() ? "Give the alert a name." : null;
+        const n = Number(threshold);
+        const thErr = tried && (threshold === "" || isNaN(n) || n <= 0 || n > 100) ? "Enter a number between 0 and 100." : null;
+        const submit = (e) => {
+            e.preventDefault();
+            setTried(true);
+            if (!name.trim() || threshold === "" || isNaN(n) || n <= 0 || n > 100) {
+                const bad = e.currentTarget.querySelector(!name.trim() ? "#al-name" : "#al-th");
+                bad && bad.focus();
+                return;
+            }
+            onCreate(name.trim());
+            setName("");
+            setTried(false);
+            onClose();
+        };
+        return (React.createElement(Dialog, { open: open, onClose: onClose, title: "Create alert", description: "Get notified when a metric changes more than you expect." },
+            React.createElement("form", { id: "alert-form", className: "form", onSubmit: submit, noValidate: true },
+                React.createElement(TextField, { id: "al-name", label: "Alert name", required: true, value: name, onChange: (e) => setName(e.target.value), placeholder: "e.g. MRR drop in Europe", error: nameErr, autoComplete: "off" }),
+                React.createElement(Select, { label: "Metric", defaultValue: "mrr", options: [{ value: "mrr", label: "Monthly recurring revenue" }, { value: "churn", label: "Churn rate" }, { value: "signups", label: "New signups" }] }),
+                React.createElement(RadioGroup, { legend: "Notify me when it", orientation: "horizontal", defaultValue: "drops", options: [{ value: "drops", label: "Drops" }, { value: "rises", label: "Rises" }, { value: "either", label: "Changes either way" }] }),
+                React.createElement(TextField, { id: "al-th", label: "By more than (%)", type: "number", inputMode: "decimal", value: threshold, onChange: (e) => setThreshold(e.target.value), error: thErr, hint: "Compared with the same day last week." }),
+                React.createElement("fieldset", { className: "sw-radios" },
+                    React.createElement("legend", { className: "sw-field__label" }, "Channels"),
+                    React.createElement("div", { className: "sw-radios__list" },
+                        React.createElement(Checkbox, { label: "Email", defaultChecked: true, description: "Sent to the dashboard owner." }),
+                        React.createElement(Checkbox, { label: "Slack", description: "Posts to #revenue-alerts." }))),
+                React.createElement(Switch, { label: "Active", defaultChecked: true, description: "Paused alerts keep their settings." }),
+                React.createElement("div", { className: "sw-dialog__footer" },
+                    React.createElement(Button, { onClick: onClose }, "Cancel"),
+                    React.createElement(Button, { variant: "primary", type: "submit" }, "Create alert")))));
+    }
+    /* ---------- page ---------- */
+    function App() {
+        const [range, setRange] = useState("12");
+        const [data, setData] = useState(SAMPLE);
+        const [showTable, setShowTable] = useState(false);
+        const [dialog, setDialog] = useState(false);
+        const [notice, setNotice] = useState(true);
+        const [created, setCreated] = useState(null);
+        const [copied, setCopied] = useState("");
+        const [paste, setPaste] = useState("");
+        const [pasteErr, setPasteErr] = useState(null);
+        const rows = useMemo(() => data.slice(-Number(range)), [data, range]);
+        const lastRow = data[data.length - 1], prevRow = data[data.length - 2] || lastRow;
+        const growth = pct(lastRow.mrr, prevRow.mrr);
+        const arpc = (lastRow.mrr * 1000) / CUSTOMERS.now, arpcPrev = (prevRow.mrr * 1000) / CUSTOMERS.prev;
+        const maxCh = Math.max(...CHANNELS.map((c) => c[1]));
+        const totalCh = CHANNELS.reduce((s, c) => s + c[1], 0);
+        const copyCsv = () => {
+            const csv = ["Month,MRR (EUR k),Previous year (EUR k)", ...rows.map((r) => `${r.month},${r.mrr},${r.lastYear}`)].join("\n");
+            navigator.clipboard.writeText(csv).then(() => setCopied("Copied as CSV"), () => setCopied("Copy isn’t allowed here"));
+            setTimeout(() => setCopied(""), 2400);
+        };
+        const usePasted = () => {
+            try {
+                const arr = JSON.parse(paste);
+                if (!Array.isArray(arr) || arr.length < 2)
+                    throw new Error("Paste an array with at least two months.");
+                const clean = arr.map((r, i) => {
+                    var _a;
+                    const mrr = Number(r.mrr), ly = Number(r.lastYear);
+                    if (!isFinite(mrr) || !isFinite(ly) || mrr < 0 || ly < 0)
+                        throw new Error(`Row ${i + 1}: mrr and lastYear must be numbers.`);
+                    return { month: String((_a = r.month) !== null && _a !== void 0 ? _a : `Month ${i + 1}`).slice(0, 24), mrr, lastYear: ly };
+                });
+                setData(clean);
+                setPasteErr(null);
+                setRange(String(Math.min(12, clean.length)));
+            }
+            catch (e) {
+                setPasteErr(e.message.startsWith("Row") || e.message.startsWith("Paste") ? e.message : "That isn’t valid JSON.");
+            }
+        };
+        return (React.createElement("div", { className: "shell" },
+            React.createElement("nav", { className: "side", "aria-label": "Main" },
+                React.createElement("p", { className: "brand" },
+                    React.createElement("span", { className: "mark", "aria-hidden": "true" }),
+                    "Kestrel Cloud"),
+                React.createElement("ul", null,
+                    React.createElement("li", null,
+                        React.createElement("a", { href: "#overview", "aria-current": "page" },
+                            React.createElement(Icon, { name: "arrow-up" }),
+                            "Overview")),
+                    React.createElement("li", null,
+                        React.createElement("a", { href: "#overview" },
+                            React.createElement(Icon, { name: "filter" }),
+                            "Revenue")),
+                    React.createElement("li", null,
+                        React.createElement("a", { href: "#overview" },
+                            React.createElement(Icon, { name: "search" }),
+                            "Customers")),
+                    React.createElement("li", null,
+                        React.createElement("a", { href: "#overview" },
+                            React.createElement(Icon, { name: "alert-triangle" }),
+                            "Alerts ",
+                            React.createElement(Badge, { tone: "warning", icon: false }, "2"))),
+                    React.createElement("li", null,
+                        React.createElement("a", { href: "#overview" },
+                            React.createElement(Icon, { name: "more" }),
+                            "Settings")))),
+            React.createElement("main", { id: "overview", className: "main" },
+                React.createElement("header", { className: "head" },
+                    React.createElement("div", null,
+                        React.createElement("p", { className: "eyebrow" },
+                            "Overview \u00B7 November 2026 \u00B7 ",
+                            React.createElement(Badge, { icon: false }, "Sample data")),
+                        React.createElement("h1", null, data === SAMPLE
+                            ? `Revenue grew ${growth.toFixed(0)}% in November, led by Europe`
+                            : `Revenue ${growth >= 0 ? "grew" : "fell"} ${Math.abs(growth).toFixed(0)}% in ${lastRow.month}`)),
+                    React.createElement("div", { className: "head__actions" },
+                        React.createElement(Select, { label: "Date range", className: "range", value: range, onChange: (e) => setRange(e.target.value), options: [{ value: "3", label: "Last 3 months" }, { value: "6", label: "Last 6 months" }, { value: "12", label: "Last 12 months" }] }),
+                        React.createElement(Button, { iconStart: "download", onClick: copyCsv }, "Copy CSV"),
+                        React.createElement(Button, { variant: "primary", iconStart: "plus", onClick: () => setDialog(true) }, "Create alert"))),
+                React.createElement("p", { className: "sw-sr-only", "aria-live": "polite" }, copied),
+                copied ? React.createElement("p", { className: "toast", "aria-hidden": "true" },
+                    React.createElement(Icon, { name: "check" }),
+                    copied) : null,
+                notice || created ? (React.createElement("div", { className: "notes" },
+                    created ? React.createElement(Alert, { tone: "success", title: `“${created}” is active`, onDismiss: () => setCreated(null) }, "You\u2019ll get an email when it triggers.") : null,
+                    notice ? React.createElement(Alert, { tone: "info", onDismiss: () => setNotice(false) }, "Latin America data is 2 hours behind while the warehouse sync catches up.") : null)) : null,
+                React.createElement("section", { className: "stats", "aria-label": "Key figures for November" },
+                    React.createElement(StatCard, { label: "Monthly recurring revenue", value: k(lastRow.mrr), delta: signed(growth), trend: growth >= 0 ? "up" : "down", comparison: "vs October" }),
+                    React.createElement(StatCard, { label: "Active customers", value: CUSTOMERS.now.toLocaleString("en-US"), delta: signed(pct(CUSTOMERS.now, CUSTOMERS.prev)), trend: "up", comparison: "vs October" }),
+                    React.createElement(StatCard, { label: "Revenue per customer", value: "€" + arpc.toFixed(2), delta: signed(pct(arpc, arpcPrev)), trend: "up", comparison: "vs October" }),
+                    React.createElement(StatCard, { label: "Churn rate", value: CHURN.now.toFixed(1) + "%", delta: signed(CHURN.now - CHURN.prev, " pts"), trend: "up", goodDirection: "down", comparison: "vs October" })),
+                React.createElement("div", { className: "grid" },
+                    React.createElement(Card, { className: "span2", title: "Monthly recurring revenue", description: `${rows[0].month} – ${rows[rows.length - 1].month}, this year vs previous year`, actions: React.createElement(Button, { size: "sm", variant: "quiet", onClick: () => setShowTable((s) => !s), "aria-pressed": showTable }, showTable ? "Show chart" : "Show table") }, showTable ? (React.createElement(Table, { caption: "Monthly recurring revenue by month", hideCaption: true, rowKey: "month", rows: rows.slice().reverse(), columns: [
+                            { key: "month", header: "Month" },
+                            { key: "mrr", header: "This year", align: "end", numeric: true, render: (r) => k(r.mrr) },
+                            { key: "lastYear", header: "Previous year", align: "end", numeric: true, render: (r) => k(r.lastYear) },
+                            { key: "yoy", header: "Change", align: "end", numeric: true, render: (r) => signed(pct(r.mrr, r.lastYear)) },
+                        ] })) : React.createElement(RevenueChart, { rows: rows })),
+                    React.createElement(Card, { title: "New signups by channel", description: `November · ${totalCh.toLocaleString("en-US")} total` },
+                        React.createElement("ul", { className: "bars" }, CHANNELS.map(([name, v], i) => (React.createElement("li", { key: name },
+                            React.createElement("span", { className: "bars__label" }, name),
+                            React.createElement("span", { className: "bars__value" }, v),
+                            React.createElement("span", { className: "bars__track", "aria-hidden": "true" },
+                                React.createElement("span", { className: "bars__fill", style: { width: (v / maxCh) * 100 + "%", opacity: 1 - i * 0.12 } }))))))),
+                    React.createElement(Card, { className: "span2", title: "Breakdown", description: "November revenue and customers" },
+                        React.createElement(Tabs, { label: "Breakdown by", tabs: [
+                                { id: "regions", label: "Regions", count: REGIONS.length, content: (React.createElement(Table, { caption: "Revenue by region", hideCaption: true, rows: REGIONS, defaultSort: { key: "mrr", direction: "desc" }, columns: [
+                                            { key: "region", header: "Region", sortable: true },
+                                            { key: "status", header: "Data", render: (r) => React.createElement(Badge, { tone: r.status }, STATUS[r.status]) },
+                                            { key: "customers", header: "Customers", align: "end", numeric: true, sortable: true, render: (r) => r.customers.toLocaleString("en-US") },
+                                            { key: "mrr", header: "MRR", align: "end", numeric: true, sortable: true, render: (r) => eur(r.mrr) },
+                                            { key: "change", header: "vs October", align: "end", numeric: true, sortable: true, render: (r) => React.createElement("span", { className: r.change < 0 ? "neg" : "pos" },
+                                                    React.createElement(VisuallyHidden, null, r.change < 0 ? "Down " : "Up "),
+                                                    signed(r.change)) },
+                                        ] })) },
+                                { id: "plans", label: "Plans", count: PLANS.length, content: (React.createElement(Table, { caption: "Revenue by plan", hideCaption: true, rows: PLANS, defaultSort: { key: "mrr", direction: "desc" }, columns: [
+                                            { key: "plan", header: "Plan", sortable: true },
+                                            { key: "customers", header: "Customers", align: "end", numeric: true, sortable: true, render: (r) => r.customers.toLocaleString("en-US") },
+                                            { key: "mrr", header: "MRR", align: "end", numeric: true, sortable: true, render: (r) => eur(r.mrr) },
+                                            { key: "avg", header: "Per customer", align: "end", numeric: true, sortValue: (r) => r.mrr / r.customers, render: (r) => "€" + (r.mrr / r.customers).toFixed(2) },
+                                        ] })) },
+                            ] })),
+                    React.createElement(Card, { title: "Usage this month", description: "Resets 1 December" },
+                        React.createElement("div", { className: "usage" },
+                            React.createElement(Progress, { label: "Tracked events", value: 7.4, max: 10, valueText: "7.4M of 10M" }),
+                            React.createElement(Progress, { label: "Seats", value: 18, max: 20, valueText: "18 of 20", tone: "warning" }),
+                            React.createElement("p", { className: "sw-field__hint" },
+                                React.createElement(Icon, { name: "alert-triangle", size: 12, strokeWidth: 2, className: "inline" }),
+                                " Seats are almost full. Add more before inviting the finance team."),
+                            React.createElement(Tooltip, { content: "Opens plan settings" },
+                                React.createElement(Button, { size: "sm", iconEnd: "arrow-right" }, "Manage plan"))))),
+                React.createElement("details", { className: "own" },
+                    React.createElement("summary", null, "Use your own numbers"),
+                    React.createElement("p", null, "Paste a JSON array of months to redraw the revenue chart and the headline figures. Values are in thousands of euros."),
+                    React.createElement(TextField, { label: "Monthly data (JSON)", value: paste, onChange: (e) => setPaste(e.target.value), error: pasteErr, placeholder: '[{"month":"Oct 2026","mrr":43,"lastYear":30.5},{"month":"Nov 2026","mrr":48.2,"lastYear":31.4}]' }),
+                    React.createElement("div", { className: "own__actions" },
+                        React.createElement(Button, { onClick: usePasted, disabled: !paste.trim() }, "Use these numbers"),
+                        React.createElement(Button, { variant: "quiet", onClick: () => { setData(SAMPLE); setPaste(""); setPasteErr(null); setRange("12"); } }, "Back to sample data"))),
+                React.createElement("p", { className: "foot" }, "Kestrel Cloud is a made-up company; every figure here is sample data. Built with Stillwater.")),
+            React.createElement(AlertDialog, { open: dialog, onClose: () => setDialog(false), onCreate: (n) => setCreated(n) })));
+    }
+    ReactDOM.createRoot(document.getElementById("app")).render(React.createElement(App, null));
+}
+</script>
+</body>
+</html>
