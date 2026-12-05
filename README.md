@@ -1,4 +1,4 @@
-# Stillwater — live demo
+# StillwaterUI — live demo
 
 Calm, accessible React components and design tokens for dashboards and data-heavy products.
 
