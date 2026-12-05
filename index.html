@@ -31,7 +31,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 .sw-preview--stack { flex-direction: column; align-items: stretch; max-width: 420px; gap: var(--space-4); }
 .sw-preview--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-items: stretch; }
 
-.sw-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sw-sr-only { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .sw-icon { flex: none; display: block; }
 
 /* Focus: one solid ring for everything, survives forced-colors mode */
@@ -204,10 +204,11 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 
 /* ---------- Card ---------- */
 .sw-card { box-sizing: border-box; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.sw-card__header > :first-child { flex: 1 1 auto; min-width: 0; }
 .sw-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .sw-card__title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
 .sw-card__desc { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
-.sw-card__actions { display: flex; gap: var(--space-1); margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0; }
+.sw-card__actions { flex: none; display: flex; gap: var(--space-1); margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0; }
 .sw-card__footer { border-top: 1px solid var(--line); padding-top: var(--space-3); font-size: 12px; color: var(--ink-muted); }
 /* nested corner rule: anything flush inside a card's padding uses radius-lg − padding → radius-xs floor */
 .sw-card .sw-table-wrap { border-radius: var(--radius-xs); }
@@ -224,7 +225,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 .sw-stat__comparison { color: var(--ink-muted); font-weight: 400; }
 
 /* ---------- Table ---------- */
-.sw-table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); }
+.sw-table-wrap { position: relative; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); }
 .sw-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
 .sw-table__caption { caption-side: top; text-align: left; padding: var(--space-3) var(--space-3) var(--space-2); font-weight: 600; color: var(--ink); }
 .sw-table th, .sw-table td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -249,6 +250,10 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 .sw-progress--success .sw-progress__fill { background: var(--success); }
 .sw-progress--warning .sw-progress__fill { background: var(--warning); }
 .sw-progress--danger .sw-progress__fill { background: var(--danger); }
+
+/* ---------- Touch screens ---------- */
+/* 16px text in fields stops iOS Safari zooming the page when a field gets focus */
+@media (pointer: coarse) { .sw-input, .sw-input--sm { font-size: 16px; } }
 
 /* ---------- Motion & forced colours ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -989,17 +994,17 @@ var W=window;W.Stillwater=Object.assign(W.Stillwater||{},{Button,IconButton,Text
                         React.createElement(Tabs, { label: "Breakdown by", tabs: [
                                 { id: "regions", label: "Regions", count: REGIONS.length, content: (React.createElement(Table, { caption: "Revenue by region", hideCaption: true, rows: REGIONS, defaultSort: { key: "mrr", direction: "desc" }, columns: [
                                             { key: "region", header: "Region", sortable: true },
-                                            { key: "status", header: "Data", render: (r) => React.createElement(Badge, { tone: r.status }, STATUS[r.status]) },
-                                            { key: "customers", header: "Customers", align: "end", numeric: true, sortable: true, render: (r) => r.customers.toLocaleString("en-US") },
                                             { key: "mrr", header: "MRR", align: "end", numeric: true, sortable: true, render: (r) => eur(r.mrr) },
                                             { key: "change", header: "vs October", align: "end", numeric: true, sortable: true, render: (r) => React.createElement("span", { className: r.change < 0 ? "neg" : "pos" },
                                                     React.createElement(VisuallyHidden, null, r.change < 0 ? "Down " : "Up "),
                                                     signed(r.change)) },
+                                            { key: "customers", header: "Customers", align: "end", numeric: true, sortable: true, render: (r) => r.customers.toLocaleString("en-US") },
+                                            { key: "status", header: "Data", render: (r) => React.createElement(Badge, { tone: r.status }, STATUS[r.status]) },
                                         ] })) },
                                 { id: "plans", label: "Plans", count: PLANS.length, content: (React.createElement(Table, { caption: "Revenue by plan", hideCaption: true, rows: PLANS, defaultSort: { key: "mrr", direction: "desc" }, columns: [
                                             { key: "plan", header: "Plan", sortable: true },
-                                            { key: "customers", header: "Customers", align: "end", numeric: true, sortable: true, render: (r) => r.customers.toLocaleString("en-US") },
                                             { key: "mrr", header: "MRR", align: "end", numeric: true, sortable: true, render: (r) => eur(r.mrr) },
+                                            { key: "customers", header: "Customers", align: "end", numeric: true, sortable: true, render: (r) => r.customers.toLocaleString("en-US") },
                                             { key: "avg", header: "Per customer", align: "end", numeric: true, sortValue: (r) => r.mrr / r.customers, render: (r) => "€" + (r.mrr / r.customers).toFixed(2) },
                                         ] })) },
                             ] })),
