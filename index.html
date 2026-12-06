@@ -289,7 +289,9 @@ body{overflow-x:clip}
 .theme{border:0;margin:auto 0 0;padding:var(--space-4) var(--space-1) 0;min-width:0}
 .theme__legend{padding:0 var(--space-2);margin-bottom:var(--space-2);font-size:12px;line-height:16px;color:var(--ink-muted)}
 .theme__opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:var(--radius-md);background:var(--surface-sunken);border:1px solid var(--line)}
-.theme__opt{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--space-1);min-height:30px;padding:0 var(--space-1);border-radius:calc(var(--radius-md) - 3px);font-size:12px;line-height:16px;font-weight:500;color:var(--ink-muted);cursor:pointer;transition:background-color 120ms ease,color 120ms ease}
+.theme__opt{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--space-1);min-width:0;min-height:32px;padding:0 var(--space-2);overflow:hidden;white-space:nowrap;border-radius:calc(var(--radius-md) - 3px);font-size:12px;line-height:16px;font-weight:500;color:var(--ink-muted);cursor:pointer;transition:background-color 120ms ease,color 120ms ease}
+.theme__opt .sw-icon{flex:none}
+.theme__opts.is-compact .theme__text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .theme__opt input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .theme__opt:hover{color:var(--ink)}
 .theme__opt:has(input:checked){background:var(--surface-raised);color:var(--ink);box-shadow:var(--shadow-sm)}
@@ -1283,6 +1285,23 @@ var W=window;W.StillwaterUI=Object.assign(W.StillwaterUI||{},{Button,IconButton,
         } });
         const titleRef = useRef(null);
         const firstRender = useRef(true);
+        // Theme switch: show icon + text only when every label fits; otherwise icons only (names stay for screen readers and on hover).
+        const themeRef = useRef(null);
+        useEffect(() => {
+            const el = themeRef.current;
+            if (!el)
+                return;
+            const fit = () => {
+                el.classList.remove("is-compact");
+                const tight = Array.from(el.children).some((l) => l.scrollWidth > l.clientWidth + 1);
+                el.classList.toggle("is-compact", tight);
+            };
+            const ro = new ResizeObserver(fit);
+            ro.observe(el);
+            if (document.fonts && document.fonts.ready)
+                document.fonts.ready.then(fit);
+            return () => ro.disconnect();
+        }, []);
         useEffect(() => {
             const root = document.documentElement;
             if (theme === "system")
@@ -1337,7 +1356,7 @@ var W=window;W.StillwaterUI=Object.assign(W.StillwaterUI||{},{Button,IconButton,
                             React.createElement(VisuallyHidden, null, " triggered")) : null))))),
                 React.createElement("fieldset", { className: "theme" },
                     React.createElement("legend", { className: "theme__legend" }, "Theme"),
-                    React.createElement("div", { className: "theme__opts" }, [["system", "monitor", "System"], ["light", "sun", "Light"], ["dark", "moon", "Dark"]].map(([id, icon, label]) => (React.createElement("label", { key: id, className: "theme__opt" },
+                    React.createElement("div", { className: "theme__opts", ref: themeRef }, [["system", "monitor", "System"], ["light", "sun", "Light"], ["dark", "moon", "Dark"]].map(([id, icon, label]) => (React.createElement("label", { key: id, className: "theme__opt", title: label },
                         React.createElement("input", { type: "radio", name: "theme", value: id, checked: theme === id, onChange: () => setTheme(id) }),
                         React.createElement(Icon, { name: icon, size: 14, strokeWidth: 2 }),
                         React.createElement("span", { className: "theme__text" }, label))))))),
