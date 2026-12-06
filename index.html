@@ -757,7 +757,7 @@ var W=window;W.StillwaterUI=Object.assign(W.StillwaterUI||{},{Button,IconButton,
     const React = window.React, ReactDOM = window.ReactDOM;
     const { useState, useRef, useEffect, useMemo } = React;
     const { Button, IconButton, TextField, Select, Checkbox, RadioGroup, Switch, Badge, Alert, Tooltip, Tabs, Dialog, Card, StatCard, Table, Progress, Icon, VisuallyHidden } = window.StillwaterUI;
-    /* ---------- sample data (Quillbay is fictional) ---------- */
+    /* ---------- sample data (SomeCompany is fictional) ---------- */
     const MONTHS = ["Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026", "Jul 2026", "Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026"];
     const MRR = [31.2, 32.0, 33.5, 34.1, 35.8, 36.4, 37.9, 39.2, 40.1, 41.8, 43.0, 48.2];
     const LAST = [24.0, 24.6, 25.3, 26.0, 26.4, 27.1, 27.9, 28.3, 29.0, 29.8, 30.5, 31.4];
@@ -1257,7 +1257,7 @@ var W=window;W.StillwaterUI=Object.assign(W.StillwaterUI||{},{Button,IconButton,
         const [created, setCreated] = useState(null);
         const [dialog, setDialog] = useState(false);
         const [copied, setCopied] = useState("");
-        const [workspace, setWorkspace] = useState("Quillbay");
+        const [workspace, setWorkspace] = useState("SomeCompany");
         const titleRef = useRef(null);
         const firstRender = useRef(true);
         useEffect(() => {
@@ -1300,7 +1300,7 @@ var W=window;W.StillwaterUI=Object.assign(W.StillwaterUI||{},{Button,IconButton,
                             React.createElement(VisuallyHidden, null, " triggered")) : null)))))),
             React.createElement("main", { id: "main", className: "main" },
                 React.createElement(Page, { key: view, ctx: ctx }),
-                React.createElement("p", { className: "foot" }, "Quillbay is a made-up company; every figure here is sample data. Built with StillwaterUI.")),
+                React.createElement("p", { className: "foot" }, "SomeCompany is a made-up company; every figure here is sample data. Built with StillwaterUI.")),
             React.createElement("p", { className: "sw-sr-only", "aria-live": "polite" }, copied),
             copied ? React.createElement("p", { className: "toast", "aria-hidden": "true" },
                 React.createElement(Icon, { name: "check" }),
